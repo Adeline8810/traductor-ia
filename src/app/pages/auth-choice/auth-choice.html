@@ -1,0 +1,99 @@
+
+  <main class="auth-page">
+
+    <header class="navbar">
+      <button class="brand" (click)="volverInicio()">
+        <span class="brand-icon">L</span>
+        <span class="brand-name">Lingua<span>Flow</span></span>
+      </button>
+
+      <button class="back-button" (click)="volverInicio()">
+        ← Volver al inicio
+      </button>
+    </header>
+
+    <section class="auth-content">
+
+      <div class="welcome-text">
+        <span class="eyebrow">
+          <span class="dot"></span>
+          TU MUNDO, SIN FRONTERAS
+        </span>
+
+        <h1>
+          Conecta con el mundo.
+          <span>Habla sin límites.</span>
+        </h1>
+
+        <p>
+          Tu próxima conversación puede comenzar aquí.
+          Accede a tu cuenta o crea una nueva para descubrir
+          una forma más natural de comunicarte.
+        </p>
+      </div>
+
+      <div class="choice-container">
+
+        <div class="choice-card">
+
+          <div class="choice-icon login-icon">
+            ↗
+          </div>
+
+          <h2>¡Qué bueno verte!</h2>
+
+          <p>
+            Continúa donde lo dejaste.
+            Accede a tus traducciones y preferencias.
+          </p>
+
+          <button class="primary-button" (click)="iniciarSesion()">
+            Iniciar sesión
+            <span>→</span>
+          </button>
+
+          <div class="card-note">
+            ¿Ya tienes una cuenta?
+          </div>
+
+        </div>
+
+        <div class="choice-card register-card">
+
+          <div class="choice-icon register-icon">
+            ✦
+          </div>
+
+          <h2>¡Comienza tu aventura!</h2>
+
+          <p>
+            Crea tu cuenta gratuitamente y descubre
+            nuevas formas de comunicarte.
+          </p>
+
+          <button class="register-button" (click)="crearCuenta()">
+            Crear una cuenta
+            <span>→</span>
+          </button>
+
+          <div class="card-note">
+            El registro está abierto para todos.
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="privacy-note">
+        <span>🔒</span>
+        Tu cuenta y tus traducciones estarán protegidas.
+      </div>
+
+    </section>
+
+    <footer class="footer">
+      <span>© 2026 LinguaFlow</span>
+      <span>Un mundo, muchas maneras de hablar.</span>
+    </footer>
+
+  </main>

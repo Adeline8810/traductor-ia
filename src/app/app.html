@@ -1,0 +1,167 @@
+
+@if (pantalla === 'inicio') {
+
+  <main class="landing">
+
+    <header class="navbar">
+      <a class="brand" href="#" aria-label="Inicio">
+        <span class="brand-icon">L</span>
+        <span class="brand-name">Lingua<span>Flow</span></span>
+      </a>
+
+      <nav class="nav-links">
+        <button class="login-link" (click)="iniciarSesion()">
+          Iniciar sesión
+        </button>
+
+        <button class="nav-register" (click)="crearCuenta()">
+          Crear cuenta
+        </button>
+      </nav>
+    </header>
+
+    <section class="hero">
+
+      <div class="hero-content">
+
+        <div class="eyebrow">
+          <span class="status-dot"></span>
+          COMUNICACIÓN SIN FRONTERAS
+        </div>
+
+        <h1>
+          Las palabras cambian.
+          <span>El significado nos une.</span>
+        </h1>
+
+        <p class="description">
+          Descubre una nueva manera de comunicarte con el mundo.
+          Traduce textos, comprende expresiones y conecta con personas
+          en diferentes idiomas de forma natural.
+        </p>
+
+        <div class="hero-actions">
+          <button class="primary-button" (click)="comenzar()">
+            Comenzar ahora
+            <span>→</span>
+          </button>
+
+          <button class="secondary-button" (click)="iniciarSesion()">
+            Ya tengo una cuenta
+          </button>
+        </div>
+
+        <div class="features">
+          <div class="feature">
+            <span class="feature-icon">✦</span>
+            Traducción natural
+          </div>
+
+          <div class="feature">
+            <span class="feature-icon">◎</span>
+            Múltiples idiomas
+          </div>
+
+          <div class="feature">
+            <span class="feature-icon">♫</span>
+            Traducción por voz
+          </div>
+        </div>
+
+      </div>
+
+      <div class="hero-visual">
+
+        <div class="decor decor-one"></div>
+        <div class="decor decor-two"></div>
+
+        <div class="translation-card">
+
+          <div class="card-top">
+            <span class="card-label">TRADUCCIÓN INTELIGENTE</span>
+            <span class="sparkle">✧</span>
+          </div>
+
+          <div class="language-box">
+            <div class="language-heading">
+              <span class="flag">🇪🇸</span>
+              <span>Español</span>
+              <span class="language-code">ES</span>
+            </div>
+
+            <p class="original-text">
+              Hola, ¿cómo estás?
+            </p>
+          </div>
+
+          <div class="translation-arrow">
+            <span>↓</span>
+          </div>
+
+          <div class="language-box translated">
+            <div class="language-heading">
+              <span class="flag">🇫🇷</span>
+              <span>Francés</span>
+              <span class="language-code">FR</span>
+            </div>
+
+            <p class="translated-text">
+              Bonjour, comment vas-tu ?
+            </p>
+
+            <div class="natural-badge">
+              <span>✦</span>
+              Traducción natural
+            </div>
+          </div>
+
+          <div class="card-footer">
+            <span>✧</span>
+            Las palabras conectan el mundo.
+          </div>
+
+        </div>
+
+        <div class="floating-language language-fr">
+          🇫🇷 Bonjour
+        </div>
+
+        <div class="floating-language language-en">
+          🇬🇧 Hello
+        </div>
+
+        <div class="floating-language language-it">
+          🇮🇹 Ciao
+        </div>
+
+      </div>
+
+    </section>
+
+    <footer class="footer">
+      <span>© 2026 LinguaFlow</span>
+      <span>Un mundo, muchas maneras de hablar.</span>
+    </footer>
+
+    @if (aviso) {
+      <div class="notification" role="status">
+        {{ aviso }}
+        <button (click)="aviso = ''" aria-label="Cerrar">×</button>
+      </div>
+    }
+
+  </main>
+
+} @else if (pantalla === 'auth') {
+
+  @if (sessionNotice) {
+    <div class="session-notice" role="status">{{ sessionNotice }}</div>
+  }
+
+  <app-auth-page [initialTab]="authTab" (authenticated)="mostrarTraductor()" (back)="pantalla = 'inicio'" />
+
+} @else if (pantalla === 'traductor') {
+
+  <app-translator (logout)="cerrarSesion()" />
+
+}

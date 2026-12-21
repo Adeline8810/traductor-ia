@@ -1,0 +1,137 @@
+
+<main class="login-page">
+
+  <header class="login-navbar">
+    <button class="brand" (click)="volver.emit()">
+      <span class="brand-icon">L</span>
+      <span class="brand-name">Lingua<span>Flow</span></span>
+    </button>
+
+    <span class="secure-label">
+      <span class="secure-dot"></span>
+      Acceso seguro
+    </span>
+  </header>
+
+  <section class="login-container">
+
+    <div class="login-decoration decoration-one"></div>
+    <div class="login-decoration decoration-two"></div>
+
+    <div class="login-card">
+
+      <div class="welcome-icon">
+        <span>✦</span>
+      </div>
+
+      <div class="welcome-text">
+        <span class="eyebrow">BIENVENIDO DE NUEVO</span>
+        <h1>¡Qué bueno verte!</h1>
+        <p>Inicia sesión y continúa conectando con el mundo.</p>
+      </div>
+
+      <div class="google-signin-option">
+        <p>Entra directamente con tu cuenta de Google. No necesitas llenar correo y contraseña aquí.</p>
+        <div class="google-button" #googleBtnContainer></div>
+      </div>
+
+      <div class="divider">
+        <span></span>
+        <p>o inicia sesión con tu correo</p>
+        <span></span>
+      </div>
+
+      <form (ngSubmit)="iniciarSesion()">
+
+        <div class="form-group">
+          <label for="email">Correo electrónico</label>
+
+          <div class="input-wrapper">
+            <span class="input-icon">✉</span>
+            <input
+              id="email"
+              type="email"
+              name="email"
+              [(ngModel)]="email"
+              placeholder="tu@email.com"
+              autocomplete="email"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Contraseña</label>
+
+          <div class="input-wrapper">
+            <span class="input-icon">♙</span>
+
+            <input
+              id="password"
+              [type]="mostrarPassword ? 'text' : 'password'"
+              name="password"
+              [(ngModel)]="password"
+              placeholder="Introduce tu contraseña"
+              autocomplete="current-password"
+              required
+            />
+
+            <button
+              type="button"
+              class="show-password"
+              (click)="mostrarPassword = !mostrarPassword"
+              [attr.aria-label]="mostrarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+            >
+              {{ mostrarPassword ? 'Ocultar' : 'Mostrar' }}
+            </button>
+          </div>
+        </div>
+
+        <div class="form-options">
+          <label class="remember-option">
+            <input
+              type="checkbox"
+              name="recordar"
+              [(ngModel)]="recordar"
+            />
+            <span>Recordarme</span>
+          </label>
+
+          <button type="button" class="forgot-link">
+            ¿Olvidaste tu contraseña?
+          </button>
+        </div>
+
+        <button type="submit" class="submit-button" [disabled]="cargando">
+          {{ cargando ? 'Iniciando sesión...' : 'Iniciar sesión' }}
+          <span>→</span>
+        </button>
+
+        @if (aviso) {
+          <div class="notice" role="status">
+            {{ aviso }}
+          </div>
+        }
+
+      </form>
+
+      <div class="register-prompt">
+        ¿Todavía no tienes una cuenta?
+        <button type="button" (click)="register.emit()">Crear cuenta</button>
+      </div>
+
+    </div>
+
+    <button class="back-button" (click)="volver.emit()">
+      <span>←</span>
+      Volver
+    </button>
+
+  </section>
+
+  <footer class="login-footer">
+    <span>© 2026 LinguaFlow</span>
+    <span>Un mundo, muchas maneras de hablar.</span>
+  </footer>
+
+</main>

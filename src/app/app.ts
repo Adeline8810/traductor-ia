@@ -1,0 +1,113 @@
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { AuthPage } from './pages/auth-page/auth-page';
+import { Translator } from './pages/translator/translator';
+import { AuthService } from './services/auth.service';
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [AuthPage, Translator],
+  templateUrl: './app.html',
+  styleUrl: './app.scss',
+})
+export class App implements OnInit, OnDestroy {
+  private readonly auth = inject(AuthService);
+  private readonly changeDetector = inject(ChangeDetectorRef);
+  pantalla: 'inicio' | 'auth' | 'traductor' = this.auth.isAuthenticated() ? 'auth' : 'inicio';
+  authTab: 'login' | 'register' = 'login';
+  aviso = '';
+  sessionNotice = '';
+  private sessionCheckInFlight = false;
+  private sessionHeartbeat?: ReturnType<typeof setInterval>;
+
+  ngOnInit(): void {
+    if (this.auth.isAuthenticated()) {
+      this.sessionNotice = 'Comprobando la sesión con el servidor…';
+      this.checkSession();
+    }
+    this.sessionHeartbeat = setInterval(() => {
+      if (this.pantalla === 'traductor') this.checkSession();
+    }, 10_000);
+  }
+
+  ngOnDestroy(): void {
+    if (this.sessionHeartbeat) clearInterval(this.sessionHeartbeat);
+  }
+
+  private checkSession(): void {
+    if (this.sessionCheckInFlight || !this.auth.isAuthenticated()) return;
+    const checkedToken = this.auth.getToken();
+    if (!checkedToken) return;
+    this.sessionCheckInFlight = true;
+    this.auth.validateSession().subscribe({
+      next: (session) => {
+        if (this.auth.getToken() !== checkedToken) {
+          this.sessionCheckInFlight = false;
+          this.checkSession();
+          return;
+        }
+        const cached = this.auth.getUser();
+        if (cached && (cached.email !== session.email || cached.rol !== session.rol)) {
+          this.auth.logout();
+          this.pantalla = 'auth';
+          this.sessionNotice = 'La sesión guardada no coincide con la cuenta del servidor. Inicia sesión de nuevo.';
+        } else {
+          this.pantalla = 'traductor';
+          this.sessionNotice = '';
+        }
+        this.sessionCheckInFlight = false;
+        this.changeDetector.markForCheck();
+      },
+      error: (error) => {
+        // A Google login may replace an old token while this request is in flight.
+        // Never let a late 401 for the old token clear the new session.
+        if (this.auth.getToken() !== checkedToken) {
+          this.sessionCheckInFlight = false;
+          this.checkSession();
+          return;
+        }
+        console.error('[LinguaFlow auth] El backend rechazó la comprobación de sesión', {
+          status: error?.status,
+          url: error?.url,
+          message: error?.error?.message ?? error?.message,
+          bearerPresent: Boolean(this.auth.getToken()),
+        });
+        this.auth.logout();
+        this.pantalla = 'auth';
+        this.authTab = 'login';
+        this.sessionNotice = 'El backend no está disponible o la sesión venció. Inicia sesión de nuevo cuando el servidor esté encendido.';
+        this.sessionCheckInFlight = false;
+        this.changeDetector.markForCheck();
+      },
+    });
+  }
+
+  comenzar(): void {
+    this.iniciarSesion();
+  }
+
+  iniciarSesion(): void {
+    this.authTab = 'login';
+    this.sessionNotice = '';
+    this.pantalla = 'auth';
+  }
+
+  crearCuenta(): void {
+    this.authTab = 'register';
+    this.sessionNotice = '';
+    this.pantalla = 'auth';
+  }
+
+
+  mostrarTraductor(): void {
+    this.sessionNotice = '';
+    this.pantalla = 'traductor';
+    this.checkSession();
+  }
+
+  cerrarSesion(): void {
+    this.auth.logout();
+    this.pantalla = 'inicio';
+    this.sessionNotice = '';
+  }
+}

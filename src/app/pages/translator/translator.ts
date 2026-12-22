@@ -552,10 +552,11 @@ export class Translator implements OnInit, OnDestroy {
   private formatClock(seconds: number): string { return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`; }
 
   private async translateFreeText(text: string, source: string, target: string): Promise<string> {
+    const detectedSource = source === 'auto' ? await this.detectTextLanguage(text) : source;
     const translatorApi = (window as SpeechWindow).Translator;
     if (translatorApi) {
       try {
-        const translator = await translatorApi.create({ sourceLanguage: source, targetLanguage: target });
+        const translator = await translatorApi.create({ sourceLanguage: detectedSource, targetLanguage: target });
         return await translator.translate(text);
       } catch { /* use the no-key free translation fallback below */ }
     }
@@ -565,17 +566,38 @@ export class Translator implements OnInit, OnDestroy {
     }
     const translatedChunks: string[] = [];
     for (const chunk of chunks) {
-      const query = new URLSearchParams({ q: chunk, langpair: `${source}|${target}` });
+      const query = new URLSearchParams({ q: chunk, langpair: `${detectedSource}|${target}` });
       const response = await fetch(`https://api.mymemory.translated.net/get?${query.toString()}`);
       if (!response.ok) throw new Error('No respondió el servicio gratuito de traducción. Comprueba internet e inténtalo otra vez.');
-      const payload = await response.json() as { responseStatus?: number; responseData?: { translatedText?: string } };
+      const payload = await response.json() as { responseStatus?: number | string; responseDetails?: string; responseData?: { translatedText?: string } };
       const translated = payload.responseData?.translatedText?.trim();
-      if (!translated || (payload.responseStatus && payload.responseStatus >= 400)) {
-        throw new Error('El servicio gratuito no pudo traducir este texto. Prueba con un mensaje más corto.');
+      const status = Number(payload.responseStatus ?? 0);
+      if (!translated || (status && (status < 200 || status >= 300)) || /invalid source language/i.test(translated)) {
+        throw new Error(payload.responseDetails || (status === 429 || status === 456
+          ? 'MyMemory alcanzó el límite gratuito diario. Inténtalo mañana.'
+          : `MyMemory no devolvió una traducción válida${translated ? `: ${translated}` : '.'}`));
       }
       translatedChunks.push(translated);
     }
     return translatedChunks.join(' ');
+  }
+
+  private async detectTextLanguage(text: string): Promise<string> {
+    const detector = (window as SpeechWindow).LanguageDetector;
+    if (detector) {
+      try {
+        const guesses = await (await detector.create()).detect(text);
+        const best = guesses[0]?.detectedLanguage?.split('-')[0];
+        if (best && this.languages.some(language => language.code === best)) return best;
+      } catch { /* use the local fallback below */ }
+    }
+    const normalized = ` ${text.toLocaleLowerCase()} `;
+    if (/[ñ¿¡áéíóú]/.test(normalized) || /\b(hola|como|cómo|estas|estás|gracias|buenos|buenas|quiero|llamo|por favor)\b/.test(normalized)) return 'es';
+    if (/[ãõç]/.test(normalized) || /\b(olá|obrigado|obrigada|você|está|bom dia)\b/.test(normalized)) return 'pt';
+    if (/[àâçèéêëîïôûùüÿœ]/.test(normalized) || /\b(bonjour|merci|comment|vous|je suis)\b/.test(normalized)) return 'fr';
+    if (/[äöüß]/.test(normalized) || /\b(hallo|danke|wie|ich bin)\b/.test(normalized)) return 'de';
+    if (/[ìò]/.test(normalized) || /\b(ciao|grazie|come|buongiorno)\b/.test(normalized)) return 'it';
+    return 'en';
   }
 
   private splitTranslationText(text: string, maxBytes: number): string[] {

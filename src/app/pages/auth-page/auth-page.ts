@@ -2,7 +2,7 @@ import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnInit, Outp
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
-import { loadGoogleIdentityScript } from '../../services/google-identity';
+import { initializeGoogleIdentity } from '../../services/google-identity';
 import { Capacitor } from '@capacitor/core';
 import { SocialLogin } from '@capgo/capacitor-social-login';
 import { I18nService } from '../../services/i18n.service';
@@ -62,30 +62,25 @@ export class AuthPage implements OnInit, AfterViewInit {
       });
       return;
     }
-    loadGoogleIdentityScript(() => {
-      if (!window.google?.accounts.id || !this.googleButton?.nativeElement) return;
-      window.google.accounts.id.initialize({
-        client_id: this.googleClientId,
-        use_fedcm_for_button: true,
-        callback: ({ credential }) => {
-          if (!credential) {
-            this.error = 'Google no devolvió el token de sesión.';
-            return;
-          }
-          this.error = '';
-          this.loading = true;
-          const recordar = this.tab === 'login'
-            ? this.loginForm.controls.recordar.value
-            : this.registerForm.controls.recordar.value;
-          this.auth.loginWithGoogle({ idToken: credential, recordar }).subscribe({
-            next: () => { this.loading = false; this.authenticated.emit(); },
-            error: (err) => {
-              this.loading = false;
-              this.error = err?.error?.message || 'No se pudo iniciar sesión con Google.';
-            },
-          });
+    initializeGoogleIdentity(this.googleClientId, ({ credential }) => {
+      if (!credential) {
+        this.error = 'Google no devolvió el token de sesión.';
+        return;
+      }
+      this.error = '';
+      this.loading = true;
+      const recordar = this.tab === 'login'
+        ? this.loginForm.controls.recordar.value
+        : this.registerForm.controls.recordar.value;
+      this.auth.loginWithGoogle({ idToken: credential, recordar }).subscribe({
+        next: () => { this.loading = false; this.authenticated.emit(); },
+        error: (err) => {
+          this.loading = false;
+          this.error = err?.error?.message || 'No se pudo iniciar sesión con Google.';
         },
       });
+    }, () => {
+      if (!window.google?.accounts.id || !this.googleButton?.nativeElement) return;
       this.googleReady = true;
       this.renderGoogleButton();
     });

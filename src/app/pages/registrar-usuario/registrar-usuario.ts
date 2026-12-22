@@ -19,7 +19,7 @@ import {
 } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
-import { loadGoogleIdentityScript } from '../../services/google-identity';
+import { initializeGoogleIdentity } from '../../services/google-identity';
 
 function passwordsMatchValidator(group: AbstractControl): ValidationErrors | null {
   const password = group.get('password')?.value;
@@ -105,9 +105,7 @@ export class RegistrarUsuario implements AfterViewInit {
         return;
       }
 
-      window.google.accounts.id.initialize({
-        client_id: this.googleClientId,
-        callback: (response) => {
+      initializeGoogleIdentity(this.googleClientId, (response) => {
           if (!response.credential) {
             this.errorMsg.set('Google no devolvió el token de sesión.');
             return;
@@ -126,19 +124,20 @@ export class RegistrarUsuario implements AfterViewInit {
               this.loading.set(false);
             },
           });
-        },
-      });
+      }, () => {
+        if (!this.googleBtnContainer?.nativeElement) return;
 
-      this.googleBtnContainer.nativeElement.innerHTML = '';
-      window.google.accounts.id.renderButton(this.googleBtnContainer.nativeElement, {
+        this.googleBtnContainer.nativeElement.innerHTML = '';
+        window.google?.accounts.id.renderButton(this.googleBtnContainer.nativeElement, {
         theme: 'outline',
         size: 'large',
         text: 'signup_with',
         shape: 'rectangular',
         width: 320,
       });
+      });
     };
 
-    loadGoogleIdentityScript(render);
+    render();
   }
 }

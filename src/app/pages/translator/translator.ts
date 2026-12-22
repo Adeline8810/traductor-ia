@@ -220,8 +220,15 @@ export class Translator implements OnInit, OnDestroy {
           return;
         }
         this.loading = false;
-        if (err?.status === 401) this.sessionExpired.emit('El backend rechazó el token al comprobar la sesión. Inicia sesión de nuevo.');
-        else this.error = this.errorMessage(err);
+        if (err?.status === 401) {
+          const backendMessage = typeof err?.error?.message === 'string' ? err.error.message : '';
+          console.error('[LinguaFlow audio] El backend aceptó la sesión, pero rechazó la petición de audio.', {
+            status: err.status,
+            url: err.url,
+            message: backendMessage || err.message,
+          });
+          this.error = backendMessage || 'El backend rechazó la petición de audio (HTTP 401), pero la sesión sigue válida.';
+        } else this.error = this.errorMessage(err);
       },
     });
   }

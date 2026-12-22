@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, ElementRef, EventEmitter, Output, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
-import { loadGoogleIdentityScript } from '../../services/google-identity';
+import { initializeGoogleIdentity } from '../../services/google-identity';
 @Component({
   selector: 'app-login',
   standalone: true,
@@ -27,27 +27,23 @@ export class Login implements AfterViewInit {
   cargando = false;
 
   ngAfterViewInit(): void {
-    loadGoogleIdentityScript(() => {
-      const container = this.googleBtnContainer?.nativeElement;
-      if (!container || !window.google?.accounts.id) return;
-      window.google.accounts.id.initialize({
-        client_id: this.googleClientId,
-        callback: ({ credential }) => {
-          if (!credential) {
-            this.aviso = 'Google no devolvió el token de sesión.';
-            return;
-          }
-          this.cargando = true;
-          this.aviso = '';
-          this.authService.loginWithGoogle({ idToken: credential, recordar: this.recordar }).subscribe({
-            next: () => { this.cargando = false; this.loginExitoso.emit(); },
-            error: (err) => {
-              this.cargando = false;
-              this.aviso = err?.error?.message || 'No se pudo iniciar sesión con Google.';
-            },
-          });
+    initializeGoogleIdentity(this.googleClientId, ({ credential }) => {
+      if (!credential) {
+        this.aviso = 'Google no devolvió el token de sesión.';
+        return;
+      }
+      this.cargando = true;
+      this.aviso = '';
+      this.authService.loginWithGoogle({ idToken: credential, recordar: this.recordar }).subscribe({
+        next: () => { this.cargando = false; this.loginExitoso.emit(); },
+        error: (err) => {
+          this.cargando = false;
+          this.aviso = err?.error?.message || 'No se pudo iniciar sesión con Google.';
         },
       });
+    }, () => {
+      const container = this.googleBtnContainer?.nativeElement;
+      if (!container || !window.google?.accounts.id) return;
       container.replaceChildren();
       window.google.accounts.id.renderButton(container, {
         theme: 'outline', size: 'large', text: 'signin_with', shape: 'rectangular', width: 320,

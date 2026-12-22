@@ -130,12 +130,14 @@ export class App implements OnInit, OnDestroy {
     this.sessionNotice = '';
   }
 
-  sessionExpired(message = 'El backend rechazó el token al comprobar la sesión. Inicia sesión de nuevo.'): void {
+  sessionExpired(message: unknown = 'El backend rechazó el token al comprobar la sesión. Inicia sesión de nuevo.'): void {
     this.auth.logout();
     this.clearIdleTimer();
     this.pantalla = 'auth';
     this.authTab = 'login';
-    this.sessionNotice = message;
+    this.sessionNotice = typeof message === 'string'
+      ? message
+      : 'El backend rechazó el token al comprobar la sesión. Inicia sesión de nuevo.';
   }
 
   changeLocale(event: Event): void {

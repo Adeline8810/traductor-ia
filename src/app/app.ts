@@ -52,7 +52,10 @@ export class App implements OnInit, OnDestroy {
     this.sessionCheckInFlight = true;
     this.auth.validateSession().subscribe({
       next: (session) => {
-        if (this.auth.getToken() !== checkedToken) {
+        const currentToken = this.auth.getToken();
+        // validateSession stores a renewed JWT before notifying subscribers.
+        // Treat that expected rotation as the same session, not as a login race.
+        if (currentToken !== checkedToken && currentToken !== session.token) {
           this.sessionCheckInFlight = false;
           this.checkSession();
           return;

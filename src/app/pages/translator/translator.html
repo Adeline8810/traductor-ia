@@ -126,7 +126,7 @@
               <span>{{ listening ? '■' : '🎙' }}</span> {{ i18n.text(listening ? 'Detener' : 'Dictar') }}
             </button>
             <label class="upload-button" for="audio-file">{{ i18n.text('＋ Subir audio') }}</label>
-            <input id="audio-file" type="file" accept="audio/*,.wav,.mp3,.m4a,.webm,.ogg" (change)="onFileSelected($event)" />
+            <input id="audio-file" type="file" accept=".wav,.mp3,.flac,.ogg,.opus,.webm,audio/wav,audio/mpeg,audio/flac,audio/ogg,audio/webm" (change)="onFileSelected($event)" />
           </div>
         </div>
         @if (selectedFile) { <div class="file-chip">♫ {{ selectedFile.name }} <button type="button" (click)="selectedFile = undefined" [attr.aria-label]="i18n.text('Quitar audio')">×</button></div> }

@@ -166,13 +166,16 @@ export class Translator implements OnInit, OnDestroy {
     const file = input.files?.[0];
     if (!file) return;
     this.error = '';
-    if (!file.type.startsWith('audio/')) {
-      this.error = 'Selecciona un archivo de audio válido.';
+    const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
+    const supportedExtensions = new Set(['wav', 'mp3', 'flac', 'ogg', 'opus', 'webm']);
+    if ((extension && !supportedExtensions.has(extension))
+        || (!extension && !file.type.toLowerCase().startsWith('audio/'))) {
+      this.error = 'Formato no compatible con la transcripción. Usa WAV, MP3, FLAC, OGG, OPUS o WebM.';
       input.value = '';
       return;
     }
-    if (file.size > 25 * 1024 * 1024) {
-      this.error = 'El audio no puede superar 25 MB.';
+    if (file.size > 9 * 1024 * 1024) {
+      this.error = 'El audio no puede superar 9 MB para la transcripción síncrona.';
       input.value = '';
       return;
     }

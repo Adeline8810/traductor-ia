@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap, timeout } from 'rxjs';
+import { Observable, finalize, shareReplay, tap, timeout } from 'rxjs';
 import { apiUrl } from './api-endpoint';
 
 export interface LoginPayload {
@@ -43,6 +43,7 @@ export class AuthService {
   private readonly apiUrl = apiUrl('/api/auth');
   private readonly tokenKey = 'linguaflow_token';
   private readonly userKey = 'linguaflow_user';
+  private sessionValidation?: { token: string; request: Observable<SessionResponse> };
 
   login(payload: LoginPayload): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.apiUrl}/login`, payload).pipe(
@@ -75,9 +76,24 @@ export class AuthService {
   validateSession(): Observable<SessionResponse> {
     const token = this.getToken();
     if (!token) throw new Error('No hay una sesión guardada.');
-    return this.http.get<SessionResponse>(`${this.apiUrl}/session`, {
+    if (this.sessionValidation?.token === token) return this.sessionValidation.request;
+
+    let request!: Observable<SessionResponse>;
+    request = this.http.get<SessionResponse>(`${this.apiUrl}/session`, {
       headers: { Authorization: `Bearer ${token}` },
-    }).pipe(timeout({ first: 5000 }));
+    }).pipe(
+      timeout({ first: 5000 }),
+      tap((session) => {
+        // Store the sliding JWT before any subscriber retries a protected request.
+        if (session.token && this.getToken() === token) this.replaceToken(session.token);
+      }),
+      finalize(() => {
+        if (this.sessionValidation?.request === request) this.sessionValidation = undefined;
+      }),
+      shareReplay({ bufferSize: 1, refCount: false }),
+    );
+    this.sessionValidation = { token, request };
+    return request;
   }
 
   getToken(): string | null {

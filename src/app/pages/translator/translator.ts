@@ -203,13 +203,17 @@ export class Translator implements OnInit, OnDestroy {
               this.sendAudioTranslation(file, false);
             },
             error: (sessionError) => {
+              const backendMessage = typeof sessionError?.error?.message === 'string'
+                ? sessionError.error.message
+                : undefined;
               console.error('[LinguaFlow auth] El backend rechazó también la sesión al renovar el token.', {
                 status: sessionError?.status,
-                message: sessionError?.error?.message ?? sessionError?.message,
+                message: backendMessage ?? sessionError?.message,
+                url: sessionError?.url,
               });
               this.loading = false;
               this.sessionExpired.emit(sessionError?.status === 401
-                ? 'El backend rechazó el token al comprobar la sesión. Inicia sesión de nuevo.'
+                ? backendMessage ?? 'El backend rechazó el token al comprobar la sesión. Inicia sesión de nuevo.'
                 : 'No se pudo comprobar la sesión con el backend. Se cerró la sesión local; revisa que Spring Boot esté activo.');
             },
           });

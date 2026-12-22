@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import { loadGoogleIdentityScript } from '../../services/google-identity';
+import { Capacitor } from '@capacitor/core';
+import { SocialLogin } from '@capgo/capacitor-social-login';
 
 type AuthTab = 'login' | 'register';
 
@@ -27,6 +29,8 @@ export class AuthPage implements OnInit, AfterViewInit {
   loading = false;
   error = '';
   googleReady = false;
+  readonly nativeApp = Capacitor.isNativePlatform();
+  private nativeGoogleInit?: Promise<void>;
 
   readonly loginForm = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -47,6 +51,15 @@ export class AuthPage implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit(): void {
+    if (this.nativeApp) {
+      this.nativeGoogleInit = SocialLogin.initialize({
+        google: { webClientId: this.googleClientId, mode: 'online' },
+      });
+      this.nativeGoogleInit.then(() => { this.googleReady = true; }).catch(() => {
+        this.error = 'No se pudo preparar el acceso nativo de Google. Revisa los IDs OAuth y SHA-1 de Android.';
+      });
+      return;
+    }
     loadGoogleIdentityScript(() => {
       if (!window.google?.accounts.id || !this.googleButton?.nativeElement) return;
       window.google.accounts.id.initialize({
@@ -80,6 +93,34 @@ export class AuthPage implements OnInit, AfterViewInit {
     this.tab = tab;
     this.error = '';
     this.renderGoogleButton();
+  }
+
+  async signInWithNativeGoogle(): Promise<void> {
+    if (this.loading || !this.googleReady) return;
+    this.loading = true;
+    this.error = '';
+    try {
+      await this.nativeGoogleInit;
+      const { result } = await SocialLogin.login({ provider: 'google', options: { scopes: ['email', 'profile'] } });
+      if (result.responseType !== 'online' || !result.idToken) {
+        throw new Error('Google no devolvió un ID token.');
+      }
+      const recordar = this.tab === 'login'
+        ? this.loginForm.controls.recordar.value
+        : this.registerForm.controls.recordar.value;
+      this.auth.loginWithGoogle({ idToken: result.idToken, recordar }).subscribe({
+        next: () => { this.loading = false; this.authenticated.emit(); },
+        error: (err) => {
+          this.loading = false;
+          this.error = err?.error?.message || 'El backend no aceptó el acceso de Google.';
+        },
+      });
+    } catch (err) {
+      this.loading = false;
+      if ((err as { code?: string })?.code !== 'USER_CANCELLED') {
+        this.error = err instanceof Error ? err.message : 'No se pudo iniciar sesión con Google en Android.';
+      }
+    }
   }
 
   submitLogin(): void {

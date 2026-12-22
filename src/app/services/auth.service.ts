@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap, timeout } from 'rxjs';
+import { apiUrl } from './api-endpoint';
 
 export interface LoginPayload {
   email: string;
@@ -38,7 +39,7 @@ export interface SessionResponse {
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/api/auth';
+  private readonly apiUrl = apiUrl('/api/auth');
   private readonly tokenKey = 'linguaflow_token';
   private readonly userKey = 'linguaflow_user';
 

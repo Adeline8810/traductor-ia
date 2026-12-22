@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { AuthService } from './auth.service';
 import { Observable } from 'rxjs';
+import { apiUrl } from './api-endpoint';
 
 export interface TranslationResult {
   sourceText: string;
@@ -21,8 +22,8 @@ export interface VideoDubbingStatus {
 export class TranslationService {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
-  private readonly apiUrl = 'http://localhost:8080/api/translate';
-  private readonly videoApiUrl = 'http://localhost:8080/api/video-dubbing';
+  private readonly apiUrl = apiUrl('/api/translate');
+  private readonly videoApiUrl = apiUrl('/api/video-dubbing');
 
   translate(text: string, sourceLanguage: string, targetLanguage: string): Observable<TranslationResult> {
     return this.http.post<TranslationResult>(this.apiUrl,
@@ -38,7 +39,7 @@ export class TranslationService {
   }
 
   synthesizeVoice(text: string, targetLanguage: string): Observable<Blob> {
-    return this.http.post('http://localhost:8080/api/voice/synthesize',
+    return this.http.post(apiUrl('/api/voice/synthesize'),
       { text, targetLanguage }, { headers: this.headers(), responseType: 'blob' });
   }
 

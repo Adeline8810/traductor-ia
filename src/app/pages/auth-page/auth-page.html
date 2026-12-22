@@ -56,7 +56,13 @@
 
     <div class="divider"><span>o</span></div>
     <div class="google-option">
-      <div #googleButton class="google-button"></div>
+      @if (nativeApp) {
+        <button class="google-button native-google-button" type="button" [disabled]="loading || !googleReady" (click)="signInWithNativeGoogle()">
+          {{ loading ? 'Conectando…' : 'Continuar con Google' }}
+        </button>
+      } @else {
+        <div #googleButton class="google-button"></div>
+      }
       <p>Google inicia sesión o crea tu cuenta directamente; no necesitas llenar los campos de arriba.</p>
     </div>
   </section>

@@ -19,6 +19,10 @@ export class App implements OnInit, OnDestroy {
   sessionNotice = '';
   private sessionCheckInFlight = false;
   private sessionHeartbeat?: ReturnType<typeof setInterval>;
+  private idleTimer?: ReturnType<typeof setTimeout>;
+  private readonly idleTimeoutMs = 6 * 60 * 1000;
+  private readonly activityEvents = ['pointerdown', 'keydown', 'touchstart', 'scroll'] as const;
+  private readonly onActivity = () => this.resetIdleTimer();
 
   ngOnInit(): void {
     if (this.auth.isAuthenticated()) {
@@ -28,10 +32,15 @@ export class App implements OnInit, OnDestroy {
     this.sessionHeartbeat = setInterval(() => {
       if (this.pantalla === 'traductor') this.checkSession();
     }, 10_000);
+    for (const eventName of this.activityEvents) {
+      window.addEventListener(eventName, this.onActivity, { passive: true });
+    }
   }
 
   ngOnDestroy(): void {
     if (this.sessionHeartbeat) clearInterval(this.sessionHeartbeat);
+    this.clearIdleTimer();
+    for (const eventName of this.activityEvents) window.removeEventListener(eventName, this.onActivity);
   }
 
   private checkSession(): void {
@@ -49,11 +58,13 @@ export class App implements OnInit, OnDestroy {
         const cached = this.auth.getUser();
         if (cached && (cached.email !== session.email || cached.rol !== session.rol)) {
           this.auth.logout();
+          this.clearIdleTimer();
           this.pantalla = 'auth';
           this.sessionNotice = 'La sesión guardada no coincide con la cuenta del servidor. Inicia sesión de nuevo.';
         } else {
           this.pantalla = 'traductor';
           this.sessionNotice = '';
+          if (!this.idleTimer) this.resetIdleTimer();
         }
         this.sessionCheckInFlight = false;
         this.changeDetector.markForCheck();
@@ -73,6 +84,7 @@ export class App implements OnInit, OnDestroy {
           bearerPresent: Boolean(this.auth.getToken()),
         });
         this.auth.logout();
+        this.clearIdleTimer();
         this.pantalla = 'auth';
         this.authTab = 'login';
         this.sessionNotice = 'El backend no está disponible o la sesión venció. Inicia sesión de nuevo cuando el servidor esté encendido.';
@@ -87,12 +99,14 @@ export class App implements OnInit, OnDestroy {
   }
 
   iniciarSesion(): void {
+    this.clearIdleTimer();
     this.authTab = 'login';
     this.sessionNotice = '';
     this.pantalla = 'auth';
   }
 
   crearCuenta(): void {
+    this.clearIdleTimer();
     this.authTab = 'register';
     this.sessionNotice = '';
     this.pantalla = 'auth';
@@ -102,12 +116,31 @@ export class App implements OnInit, OnDestroy {
   mostrarTraductor(): void {
     this.sessionNotice = '';
     this.pantalla = 'traductor';
+    this.resetIdleTimer();
     this.checkSession();
   }
 
   cerrarSesion(): void {
+    this.clearIdleTimer();
     this.auth.logout();
     this.pantalla = 'inicio';
     this.sessionNotice = '';
+  }
+
+  private resetIdleTimer(): void {
+    if (this.pantalla !== 'traductor' || !this.auth.isAuthenticated()) return;
+    this.clearIdleTimer();
+    this.idleTimer = setTimeout(() => {
+      this.auth.logout();
+      this.pantalla = 'auth';
+      this.authTab = 'login';
+      this.sessionNotice = 'La sesión se cerró tras 6 minutos sin actividad. Inicia sesión para continuar.';
+      this.changeDetector.markForCheck();
+    }, this.idleTimeoutMs);
+  }
+
+  private clearIdleTimer(): void {
+    if (this.idleTimer) clearTimeout(this.idleTimer);
+    this.idleTimer = undefined;
   }
 }

@@ -21,7 +21,7 @@ export class App implements OnInit, OnDestroy {
   private sessionHeartbeat?: ReturnType<typeof setInterval>;
   private idleTimer?: ReturnType<typeof setTimeout>;
   private readonly idleTimeoutMs = 6 * 60 * 1000;
-  private readonly activityEvents = ['pointerdown', 'keydown', 'touchstart', 'scroll'] as const;
+  private readonly activityEvents = ['pointerdown', 'pointermove', 'keydown', 'touchstart', 'scroll'] as const;
   private readonly onActivity = () => this.resetIdleTimer();
 
   ngOnInit(): void {

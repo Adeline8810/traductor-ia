@@ -25,13 +25,13 @@
       <div class="video-language-row">
       <label class="language-bar">{{ i18n.text('Idioma de origen') }}
         <select [(ngModel)]="sourceLanguage" [attr.aria-label]="i18n.text('Idioma de origen')">
-          @for (language of languages; track language.code) { <option [value]="language.code">{{ language.name }}</option> }
+          @for (language of languages; track language.code) { <option [value]="language.code">{{ i18n.languageName(language.code) }}</option> }
         </select>
         <small>{{ i18n.text('“Detectar idioma” viene seleccionado por defecto.') }}</small>
       </label>
       <label class="language-bar">{{ i18n.text('Idioma de destino') }}
         <select [(ngModel)]="targetLanguage" [attr.aria-label]="i18n.text('Idioma de destino')">
-          @for (language of languages; track language.code) { @if (language.code !== 'auto') { <option [value]="language.code">{{ language.name }}</option> } }
+          @for (language of languages; track language.code) { @if (language.code !== 'auto') { <option [value]="language.code">{{ i18n.languageName(language.code) }}</option> } }
         </select>
       </label>
       </div>
@@ -104,13 +104,13 @@
     <div class="language-bar">
       <label>{{ i18n.text('Traducir de') }}
         <select [(ngModel)]="sourceLanguage" [attr.aria-label]="i18n.text('Idioma de origen')">
-          @for (language of languages; track language.code) { <option [value]="language.code">{{ language.name }}</option> }
+          @for (language of languages; track language.code) { <option [value]="language.code">{{ i18n.languageName(language.code) }}</option> }
         </select>
       </label>
       <button class="swap" type="button" (click)="swapLanguages()" [disabled]="sourceLanguage === 'auto'" [attr.aria-label]="i18n.text('Intercambiar idiomas')">⇄</button>
       <label>{{ i18n.text('A') }}
         <select [(ngModel)]="targetLanguage" [attr.aria-label]="i18n.text('Idioma final')">
-          @for (language of languages; track language.code) { @if (language.code !== 'auto') { <option [value]="language.code">{{ language.name }}</option> } }
+          @for (language of languages; track language.code) { @if (language.code !== 'auto') { <option [value]="language.code">{{ i18n.languageName(language.code) }}</option> } }
         </select>
       </label>
     </div>

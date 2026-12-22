@@ -110,7 +110,19 @@ export class Translator implements OnInit, OnDestroy {
     this.loading = true;
     this.translations.translate(text, this.sourceLanguage, this.targetLanguage).subscribe({
       next: (result) => { this.result = result; this.loading = false; },
-      error: (err) => { this.error = this.errorMessage(err); this.loading = false; },
+      error: async (err) => {
+        // Text translation has a free MyMemory fallback so a temporarily unavailable
+        // backend or an expired login does not leave the main Translate button useless.
+        try {
+          const translatedText = await this.translateFreeText(text, this.sourceLanguage, this.targetLanguage);
+          this.result = { sourceText: text, translatedText, sourceLanguage: this.sourceLanguage, targetLanguage: this.targetLanguage };
+          this.error = '';
+        } catch (fallbackError) {
+          this.error = fallbackError instanceof Error ? fallbackError.message : this.errorMessage(err);
+        } finally {
+          this.loading = false;
+        }
+      },
     });
   }
 

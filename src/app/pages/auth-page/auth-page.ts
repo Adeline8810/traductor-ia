@@ -5,6 +5,7 @@ import { AuthService } from '../../services/auth.service';
 import { loadGoogleIdentityScript } from '../../services/google-identity';
 import { Capacitor } from '@capacitor/core';
 import { SocialLogin } from '@capgo/capacitor-social-login';
+import { I18nService } from '../../services/i18n.service';
 
 type AuthTab = 'login' | 'register';
 
@@ -18,6 +19,7 @@ type AuthTab = 'login' | 'register';
 export class AuthPage implements OnInit, AfterViewInit {
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
+  readonly i18n = inject(I18nService);
   private readonly googleClientId = '46493183293-6pd0485l7f2tq02r8poaljboal33g6um.apps.googleusercontent.com';
 
   @Input() initialTab: AuthTab = 'login';

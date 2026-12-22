@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslationService, TranslationResult } from '../../services/translation.service';
 import { AuthService } from '../../services/auth.service';
+import { I18nService } from '../../services/i18n.service';
 import { firstValueFrom } from 'rxjs';
 
 interface SpeechRecognitionAlternative { transcript: string; }
@@ -44,8 +45,10 @@ interface SpeechWindow extends Window {
 })
 export class Translator implements OnInit, OnDestroy {
   @Output() logout = new EventEmitter<void>();
+  @Output() sessionExpired = new EventEmitter<string>();
   private readonly translations = inject(TranslationService);
   private readonly auth = inject(AuthService);
+  readonly i18n = inject(I18nService);
   private readonly changeDetector = inject(ChangeDetectorRef);
   private recognition?: SpeechRecognitionLike;
   @ViewChild('cameraPreview') private cameraPreview?: ElementRef<HTMLVideoElement>;
@@ -74,6 +77,7 @@ export class Translator implements OnInit, OnDestroy {
     { code: 'de', name: 'Alemán' }, { code: 'it', name: 'Italiano' },
     { code: 'pt', name: 'Portugués' }, { code: 'ja', name: 'Japonés' },
     { code: 'zh', name: 'Chino' }, { code: 'ar', name: 'Árabe' },
+    { code: 'fa', name: 'Persa' }, { code: 'uk', name: 'Ucraniano' },
   ];
 
   sourceLanguage = 'auto';
@@ -180,13 +184,41 @@ export class Translator implements OnInit, OnDestroy {
     if (!this.selectedFile || this.loading) return;
     this.error = '';
     this.loading = true;
-    this.translations.translateAudio(this.selectedFile, this.sourceLanguage, this.targetLanguage).subscribe({
+    this.sendAudioTranslation(this.selectedFile, true);
+  }
+
+  private sendAudioTranslation(file: File, mayRefreshSession: boolean): void {
+    this.translations.translateAudio(file, this.sourceLanguage, this.targetLanguage).subscribe({
       next: (result) => {
         this.result = result;
         this.sourceText = result.sourceText;
         this.loading = false;
       },
-      error: (err) => { this.error = this.errorMessage(err); this.loading = false; },
+      error: (err) => {
+        if (err?.status === 401 && mayRefreshSession) {
+          console.warn('[LinguaFlow auth] Audio endpoint devolvió 401; comprobando y renovando la sesión antes de volver a intentarlo.');
+          this.auth.validateSession().subscribe({
+            next: (session) => {
+              if (session.token) this.auth.replaceToken(session.token);
+              this.sendAudioTranslation(file, false);
+            },
+            error: (sessionError) => {
+              console.error('[LinguaFlow auth] El backend rechazó también la sesión al renovar el token.', {
+                status: sessionError?.status,
+                message: sessionError?.error?.message ?? sessionError?.message,
+              });
+              this.loading = false;
+              this.sessionExpired.emit(sessionError?.status === 401
+                ? 'El backend rechazó el token al comprobar la sesión. Inicia sesión de nuevo.'
+                : 'No se pudo comprobar la sesión con el backend. Se cerró la sesión local; revisa que Spring Boot esté activo.');
+            },
+          });
+          return;
+        }
+        this.loading = false;
+        if (err?.status === 401) this.sessionExpired.emit('El backend rechazó el token al comprobar la sesión. Inicia sesión de nuevo.');
+        else this.error = this.errorMessage(err);
+      },
     });
   }
 
@@ -707,7 +739,7 @@ export class Translator implements OnInit, OnDestroy {
   }
 
   private errorMessage(error: { error?: { message?: string }; status?: number }): string {
-    if (error.status === 401) return 'El token de sesión venció. Inicia sesión de nuevo.';
+    if (error.status === 401) return 'La solicitud de traducción recibió HTTP 401. La sesión se verificará por separado para confirmar si el token fue rechazado.';
     if (error.status === 403) return 'El backend denegó esta operación (HTTP 403). La sesión de Google se conserva; revisa el log de Spring Boot.';
     const body = error.error as { message?: string; detail?: string } | undefined;
     return body?.message ?? body?.detail ?? 'No se pudo traducir. Revisa la conexión y la configuración del proveedor.';

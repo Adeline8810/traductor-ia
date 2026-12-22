@@ -1,21 +1,27 @@
 
+<div class="app-language-control">
+  <label class="visually-hidden" for="app-locale">Language</label>
+  <select id="app-locale" [value]="i18n.locale()" (change)="changeLocale($event)" [attr.aria-label]="i18n.text('Idioma de la interfaz')">
+    @for (locale of i18n.options; track locale.code) { <option [value]="locale.code">{{ locale.label }}</option> }
+  </select>
+</div>
 @if (pantalla === 'inicio') {
 
   <main class="landing">
 
     <header class="navbar">
-      <a class="brand" href="#" aria-label="Inicio">
+      <a class="brand" href="#" [attr.aria-label]="i18n.text('Inicio')">
         <span class="brand-icon">L</span>
         <span class="brand-name">Lingua<span>Flow</span></span>
       </a>
 
       <nav class="nav-links">
         <button class="login-link" (click)="iniciarSesion()">
-          Iniciar sesión
+          {{ i18n.text('Iniciar sesión') }}
         </button>
 
         <button class="nav-register" (click)="crearCuenta()">
-          Crear cuenta
+          {{ i18n.text('Crear cuenta') }}
         </button>
       </nav>
     </header>
@@ -26,45 +32,43 @@
 
         <div class="eyebrow">
           <span class="status-dot"></span>
-          COMUNICACIÓN SIN FRONTERAS
+          {{ i18n.text('COMUNICACIÓN SIN FRONTERAS') }}
         </div>
 
         <h1>
-          Las palabras cambian.
-          <span>El significado nos une.</span>
+          {{ i18n.text('Las palabras cambian.') }}
+          <span>{{ i18n.text('El significado nos une.') }}</span>
         </h1>
 
         <p class="description">
-          Descubre una nueva manera de comunicarte con el mundo.
-          Traduce textos, comprende expresiones y conecta con personas
-          en diferentes idiomas de forma natural.
+          {{ i18n.text('Descubre una nueva manera de comunicarte con el mundo. Traduce textos, comprende expresiones y conecta con personas en diferentes idiomas de forma natural.') }}
         </p>
 
         <div class="hero-actions">
           <button class="primary-button" (click)="comenzar()">
-            Comenzar ahora
+            {{ i18n.text('Comenzar ahora') }}
             <span>→</span>
           </button>
 
           <button class="secondary-button" (click)="iniciarSesion()">
-            Ya tengo una cuenta
+            {{ i18n.text('Ya tengo una cuenta') }}
           </button>
         </div>
 
         <div class="features">
           <div class="feature">
             <span class="feature-icon">✦</span>
-            Traducción natural
+            {{ i18n.text('Traducción natural') }}
           </div>
 
           <div class="feature">
             <span class="feature-icon">◎</span>
-            Múltiples idiomas
+            {{ i18n.text('Múltiples idiomas') }}
           </div>
 
           <div class="feature">
             <span class="feature-icon">♫</span>
-            Traducción por voz
+            {{ i18n.text('Traducción por voz') }}
           </div>
         </div>
 
@@ -78,14 +82,14 @@
         <div class="translation-card">
 
           <div class="card-top">
-            <span class="card-label">TRADUCCIÓN INTELIGENTE</span>
+            <span class="card-label">{{ i18n.text('TRADUCCIÓN INTELIGENTE') }}</span>
             <span class="sparkle">✧</span>
           </div>
 
           <div class="language-box">
             <div class="language-heading">
               <span class="flag">🇪🇸</span>
-              <span>Español</span>
+              <span>{{ i18n.text('Español') }}</span>
               <span class="language-code">ES</span>
             </div>
 
@@ -101,7 +105,7 @@
           <div class="language-box translated">
             <div class="language-heading">
               <span class="flag">🇫🇷</span>
-              <span>Francés</span>
+              <span>{{ i18n.text('Francés') }}</span>
               <span class="language-code">FR</span>
             </div>
 
@@ -111,13 +115,13 @@
 
             <div class="natural-badge">
               <span>✦</span>
-              Traducción natural
+              {{ i18n.text('Traducción natural') }}
             </div>
           </div>
 
           <div class="card-footer">
             <span>✧</span>
-            Las palabras conectan el mundo.
+            {{ i18n.text('Las palabras conectan el mundo.') }}
           </div>
 
         </div>
@@ -140,13 +144,13 @@
 
     <footer class="footer">
       <span>© 2026 LinguaFlow</span>
-      <span>Un mundo, muchas maneras de hablar.</span>
+      <span>{{ i18n.text('Un mundo, muchas maneras de hablar.') }}</span>
     </footer>
 
     @if (aviso) {
       <div class="notification" role="status">
         {{ aviso }}
-        <button (click)="aviso = ''" aria-label="Cerrar">×</button>
+        <button (click)="aviso = ''" [attr.aria-label]="i18n.text('Cerrar')">×</button>
       </div>
     }
 
@@ -155,13 +159,13 @@
 } @else if (pantalla === 'auth') {
 
   @if (sessionNotice) {
-    <div class="session-notice" role="status">{{ sessionNotice }}</div>
+    <div class="session-notice" role="status">{{ i18n.text(sessionNotice) }}</div>
   }
 
   <app-auth-page [initialTab]="authTab" (authenticated)="mostrarTraductor()" (back)="pantalla = 'inicio'" />
 
 } @else if (pantalla === 'traductor') {
 
-  <app-translator (logout)="cerrarSesion()" />
+  <app-translator (logout)="cerrarSesion()" (sessionExpired)="sessionExpired($event)" />
 
 }

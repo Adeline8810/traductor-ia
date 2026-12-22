@@ -1,115 +1,115 @@
 <main class="translator-page">
   <header class="topbar">
     <a class="brand" href="/" aria-label="LinguaFlow"><span class="brand-mark">L</span><span>Lingua<span class="brand-accent">Flow</span></span></a>
-    <div class="topbar-actions"><div class="topbar-caption"><span class="online-dot"></span> ¡Hola, {{ userName }}!</div><button type="button" class="logout-button" (click)="logout.emit()">Cerrar sesión</button></div>
+    <div class="topbar-actions"><div class="topbar-caption"><span class="online-dot"></span> {{ i18n.text('¡Hola, ') }}{{ userName }}!</div><button type="button" class="logout-button" (click)="logout.emit()">{{ i18n.text('Cerrar sesión') }}</button></div>
   </header>
 
   <section class="workspace">
     <div class="intro">
-      <span class="eyebrow">TU ESPACIO DE TRADUCCIÓN</span>
-      <h1>Conecta en cualquier idioma.</h1>
-      <p>Escribe, dicta o sube un audio y obtén tu traducción.</p>
+      <span class="eyebrow">{{ i18n.text('TU ESPACIO DE TRADUCCIÓN') }}</span>
+      <h1>{{ i18n.text('Conecta en cualquier idioma.') }}</h1>
+      <p>{{ i18n.text('Escribe, dicta o sube un audio y obtén tu traducción.') }}</p>
     </div>
 
     <section class="video-dubbing-card" aria-labelledby="video-dubbing-title">
       <div class="video-dubbing-heading">
-        <div><span class="eyebrow">DOBLAJE CON TU VOZ</span><h2 id="video-dubbing-title">Traduce un vídeo</h2><p>Graba un clip de hasta 10 segundos, selecciona el idioma de destino y genera el doblaje con tu voz. El origen se detecta automáticamente.</p></div>
-        <span class="video-badge">sync. labs · prueba gratis</span>
+        <div><span class="eyebrow">{{ i18n.text('DOBLAJE CON TU VOZ') }}</span><h2 id="video-dubbing-title">{{ i18n.text('Traduce un vídeo') }}</h2><p>{{ i18n.text('Graba un clip de hasta 10 segundos, selecciona el idioma de destino y genera el doblaje con tu voz. El origen se detecta automáticamente.') }}</p></div>
+        <span class="video-badge">{{ i18n.text('sync. labs · prueba gratis') }}</span>
       </div>
       <div class="video-recovery-row">
-        <label for="video-recovery-id">Recuperar un trabajo ya creado</label>
-        <input id="video-recovery-id" type="text" [(ngModel)]="videoRecoveryId" placeholder="Pega el ID del trabajo de la consola" autocomplete="off" />
-        <button type="button" class="video-secondary-button" (click)="recoverExistingVideo()" [disabled]="videoBusy || !videoRecoveryId.trim()">Recuperar vídeo existente</button>
-        <small>Solo consulta y descarga el resultado existente; no crea una generación nueva.</small>
+        <label for="video-recovery-id">{{ i18n.text('Recuperar un trabajo ya creado') }}</label>
+        <input id="video-recovery-id" type="text" [(ngModel)]="videoRecoveryId" [placeholder]="i18n.text('Pega el ID del trabajo de la consola')" autocomplete="off" />
+        <button type="button" class="video-secondary-button" (click)="recoverExistingVideo()" [disabled]="videoBusy || !videoRecoveryId.trim()">{{ i18n.text('Recuperar vídeo existente') }}</button>
+        <small>{{ i18n.text('Solo consulta y descarga el resultado existente; no crea una generación nueva.') }}</small>
       </div>
       <div class="video-language-row">
-      <label class="language-bar">Idioma de origen
-        <select [(ngModel)]="sourceLanguage" aria-label="Idioma de origen del vídeo">
+      <label class="language-bar">{{ i18n.text('Idioma de origen') }}
+        <select [(ngModel)]="sourceLanguage" [attr.aria-label]="i18n.text('Idioma de origen')">
           @for (language of languages; track language.code) { <option [value]="language.code">{{ language.name }}</option> }
         </select>
-        <small>“Detectar idioma” viene seleccionado por defecto.</small>
+        <small>{{ i18n.text('“Detectar idioma” viene seleccionado por defecto.') }}</small>
       </label>
-      <label class="language-bar">Idioma de destino
-        <select [(ngModel)]="targetLanguage" aria-label="Idioma de destino del vídeo">
+      <label class="language-bar">{{ i18n.text('Idioma de destino') }}
+        <select [(ngModel)]="targetLanguage" [attr.aria-label]="i18n.text('Idioma de destino')">
           @for (language of languages; track language.code) { @if (language.code !== 'auto') { <option [value]="language.code">{{ language.name }}</option> } }
         </select>
       </label>
       </div>
       <div class="video-controls">
         @if (!cameraReady) {
-          <button type="button" class="video-secondary-button" (click)="prepareCamera()" [disabled]="cameraBusy || recordingVideo || videoBusy">{{ cameraBusy ? 'Abriendo cámara…' : '◉ Activar cámara' }}</button>
+          <button type="button" class="video-secondary-button" (click)="prepareCamera()" [disabled]="cameraBusy || recordingVideo || videoBusy">{{ i18n.text(cameraBusy ? 'Abriendo cámara…' : '◉ Activar cámara') }}</button>
         } @else if (!recordingVideo) {
-          <button type="button" class="video-secondary-button" (click)="startVideoRecording()" [disabled]="videoBusy">● Grabar (máx. 10 s)</button>
+          <button type="button" class="video-secondary-button" (click)="startVideoRecording()" [disabled]="videoBusy">{{ i18n.text('● Grabar (máx. 10 s)') }}</button>
         }
         @if (recordingVideo) {
-          <span class="video-countdown">{{ recordingPaused ? 'Pausado' : 'Máximo 10 s · quedan ' + recordingSecondsLeft + ' s' }}</span>
-          <button type="button" class="video-secondary-button" (click)="pauseVideoRecording()">{{ recordingPaused ? '▶ Continuar' : 'Ⅱ Pausar' }}</button>
+          <span class="video-countdown">{{ recordingPaused ? i18n.text('Pausado') : i18n.text('Máximo 10 s · quedan') + ' ' + recordingSecondsLeft + ' s' }}</span>
+          <button type="button" class="video-secondary-button" (click)="pauseVideoRecording()">{{ i18n.text(recordingPaused ? '▶ Continuar' : 'Ⅱ Pausar') }}</button>
         }
-        <button type="button" class="video-secondary-button finish-recording-button" (click)="stopVideoRecording()" [disabled]="!recordingVideo">■ Detener y usar vídeo</button>
-        <label class="video-secondary-button upload-video-button" [class.disabled-control]="recordingVideo || videoBusy" for="video-file">＋ Seleccionar vídeo</label>
+        <button type="button" class="video-secondary-button finish-recording-button" (click)="stopVideoRecording()" [disabled]="!recordingVideo">{{ i18n.text('■ Detener y usar vídeo') }}</button>
+        <label class="video-secondary-button upload-video-button" [class.disabled-control]="recordingVideo || videoBusy" for="video-file">{{ i18n.text('＋ Seleccionar vídeo') }}</label>
         <input id="video-file" type="file" accept="video/*" [disabled]="recordingVideo || videoBusy" (change)="onVideoSelected($event)" />
       </div>
-      <div class="camera-status" role="status" aria-live="polite">{{ cameraStatus }}@if (recordingVideo) { <strong> {{ recordingSecondsLeft }} s restantes</strong> }</div>
+      <div class="camera-status" role="status" aria-live="polite">{{ i18n.text(cameraStatus) }}@if (recordingVideo) { <strong> {{ recordingSecondsLeft }} s {{ i18n.text('restantes') }}</strong> }</div>
       <div class="video-output-grid">
         <section class="video-output-panel">
-          <h3>Vídeo original</h3>
+          <h3>{{ i18n.text('Vídeo original') }}</h3>
           <div class="video-output-frame">
             <video #cameraPreview autoplay muted playsinline aria-label="Vista previa de cámara" [style.display]="cameraReady ? 'block' : 'none'"></video>
             @if (recordingVideo) {
-              <span>{{ recordingPaused ? 'Grabación pausada' : 'Grabando desde cámara y micrófono' }}</span>
+              <span>{{ i18n.text(recordingPaused ? 'Grabación pausada' : 'Grabando desde cámara y micrófono') }}</span>
             } @else if (cameraReady) {
-              <span>Vista previa lista. Pulsa Grabar cuando estés preparado.</span>
+              <span>{{ i18n.text('Vista previa lista. Pulsa Grabar cuando estés preparado.') }}</span>
             } @else if (selectedVideo && videoPreviewUrl) {
               <video #sourceVideo class="video-preview" [src]="videoPreviewUrl" controls playsinline></video>
             } @else {
-              <div class="video-empty-state"><span>▣</span><strong>Tu vídeo aparecerá aquí</strong><small>Pulsa Grabar o Seleccionar vídeo</small></div>
+              <div class="video-empty-state"><span>▣</span><strong>{{ i18n.text('Tu vídeo aparecerá aquí') }}</strong><small>{{ i18n.text('Pulsa Grabar o Seleccionar vídeo') }}</small></div>
             }
           </div>
           @if (selectedVideo && !recordingVideo) {
             <div class="video-file-info"><strong>{{ selectedVideo.name }}</strong><span>{{ formattedDuration }} · {{ (selectedVideo.size / 1024 / 1024).toFixed(1) }} MB</span></div>
-            <button type="button" class="subtle-button" (click)="clearVideo()" [disabled]="videoBusy">Quitar vídeo</button>
+            <button type="button" class="subtle-button" (click)="clearVideo()" [disabled]="videoBusy">{{ i18n.text('Quitar vídeo') }}</button>
           }
         </section>
         <section class="video-output-panel">
-          <h3>Vídeo traducido</h3>
+          <h3>{{ i18n.text('Vídeo traducido') }}</h3>
           <div class="video-output-frame">
             @if (dubbedVideoUrl) {
               <video class="dubbed-video" [src]="dubbedVideoUrl" controls playsinline></video>
             } @else {
-              <div class="video-empty-state"><span>✧</span><strong>El resultado aparecerá aquí</strong><small>Se genera al pulsar Traducir vídeo</small></div>
+              <div class="video-empty-state"><span>✧</span><strong>{{ i18n.text('El resultado aparecerá aquí') }}</strong><small>{{ i18n.text('Se genera al pulsar Traducir vídeo') }}</small></div>
             }
           </div>
-          @if (dubbedVideoUrl) { <a class="download-video-button" [href]="dubbedVideoUrl" download="linguaflow-doblado.mp4">Descargar vídeo traducido</a> }
+          @if (dubbedVideoUrl) { <a class="download-video-button" [href]="dubbedVideoUrl" download="linguaflow-doblado.mp4">{{ i18n.text('Descargar vídeo traducido') }}</a> }
         </section>
       </div>
       @if (videoJob) {
         <div class="video-progress" role="status" aria-live="polite">
           <div class="video-progress-copy">@if (videoJob.status !== 'completed' && videoJob.status !== 'failed') { <span class="spinner" aria-hidden="true"></span> } <strong>{{ videoJob.message }}</strong></div>
           @if (videoJob.status !== 'failed' && videoJob.status !== 'completed') {
-            <div class="video-meter-heading"><strong>Avance estimado: {{ videoJob.progress }}%</strong><span>Transcurrido {{ videoElapsedLabel }} · estimado restante {{ videoEtaLabel }}</span></div>
-            <div class="video-generation-track" role="progressbar" aria-label="Avance temporal estimado del doblaje" [attr.aria-valuenow]="videoJob.progress" aria-valuemin="0" aria-valuemax="100"><span [style.width.%]="videoJob.progress"></span></div>
-            <small class="video-wait-hint">El porcentaje usa el avance informado por sync. labs cuando está disponible; el tiempo restante es estimado. @if (videoStalled) { <strong>El proveedor no ha cambiado de estado en 30 segundos; puede estar tardando más de lo previsto.</strong> }</small>
+            <div class="video-meter-heading"><strong>{{ i18n.text('Avance estimado:') }} {{ videoJob.progress }}%</strong><span>{{ i18n.text('Transcurrido') }} {{ videoElapsedLabel }} · {{ i18n.text('estimado restante') }} {{ videoEtaLabel }}</span></div>
+            <div class="video-generation-track" role="progressbar" [attr.aria-label]="i18n.text('Avance temporal estimado del doblaje')" [attr.aria-valuenow]="videoJob.progress" aria-valuemin="0" aria-valuemax="100"><span [style.width.%]="videoJob.progress"></span></div>
+            <small class="video-wait-hint">{{ i18n.text('El porcentaje usa el avance informado por sync. labs cuando está disponible; el tiempo restante es estimado.') }} @if (videoStalled) { <strong>{{ i18n.text('El proveedor no ha cambiado de estado en 30 segundos; puede estar tardando más de lo previsto.') }}</strong> }</small>
           }
-          @if (videoJob.status === 'failed') { <button type="button" class="video-secondary-button" (click)="videoJob = undefined">Intentar otro vídeo</button> }
+          @if (videoJob.status === 'failed') { <button type="button" class="video-secondary-button" (click)="videoJob = undefined">{{ i18n.text('Intentar otro vídeo') }}</button> }
         </div>
       }
-      @if (videoError) { <div class="error-message" role="alert">{{ videoError }}</div> }
+      @if (videoError) { <div class="error-message" role="alert">{{ i18n.text(videoError) }}</div> }
       <div class="video-action-row">
-        <span>Prueba gratuita de sync. labs: hasta 3 doblajes al mes de máximo 15 s. Este clip de 10 s usa una generación; puede incluir marca de agua. Se envía solo al confirmar y no se reintenta automáticamente.</span>
-        <button class="translate-button" type="button" (click)="translateVideo()" [disabled]="!selectedVideo || videoBusy || recordingVideo">{{ videoBusy ? 'Generando doblaje…' : 'Traducir vídeo →' }}</button>
+        <span>{{ i18n.text('Prueba gratuita de sync. labs: hasta 3 doblajes al mes de máximo 15 s. Este clip de 10 s usa una generación; puede incluir marca de agua. Se envía solo al confirmar y no se reintenta automáticamente.') }}</span>
+        <button class="translate-button" type="button" (click)="translateVideo()" [disabled]="!selectedVideo || videoBusy || recordingVideo">{{ i18n.text(videoBusy ? 'Generando doblaje…' : 'Traducir vídeo →') }}</button>
       </div>
-      @if (!selectedVideo && !recordingVideo) { <small class="video-disabled-hint">Activa la cámara para verte. Después pulsa Grabar; Detener guarda el clip antes de los 10 segundos si lo necesitas.</small> }
+      @if (!selectedVideo && !recordingVideo) { <small class="video-disabled-hint">{{ i18n.text('Activa la cámara para verte. Después pulsa Grabar; Detener guarda el clip antes de los 10 segundos si lo necesitas.') }}</small> }
     </section>
 
     <div class="language-bar">
-      <label>Traducir de
-        <select [(ngModel)]="sourceLanguage" aria-label="Idioma de origen">
+      <label>{{ i18n.text('Traducir de') }}
+        <select [(ngModel)]="sourceLanguage" [attr.aria-label]="i18n.text('Idioma de origen')">
           @for (language of languages; track language.code) { <option [value]="language.code">{{ language.name }}</option> }
         </select>
       </label>
-      <button class="swap" type="button" (click)="swapLanguages()" [disabled]="sourceLanguage === 'auto'" aria-label="Intercambiar idiomas">⇄</button>
-      <label>A
-        <select [(ngModel)]="targetLanguage" aria-label="Idioma final">
+      <button class="swap" type="button" (click)="swapLanguages()" [disabled]="sourceLanguage === 'auto'" [attr.aria-label]="i18n.text('Intercambiar idiomas')">⇄</button>
+      <label>{{ i18n.text('A') }}
+        <select [(ngModel)]="targetLanguage" [attr.aria-label]="i18n.text('Idioma final')">
           @for (language of languages; track language.code) { @if (language.code !== 'auto') { <option [value]="language.code">{{ language.name }}</option> } }
         </select>
       </label>
@@ -117,45 +117,45 @@
 
     <div class="translation-grid">
       <section class="text-card source-card">
-        <div class="card-heading"><span>Texto de origen</span><button type="button" class="subtle-button" (click)="clear()">Limpiar</button></div>
-        <textarea [(ngModel)]="sourceText" maxlength="10000" placeholder="Escribe o pega aquí el texto que quieres traducir…" aria-label="Texto de origen"></textarea>
+        <div class="card-heading"><span>{{ i18n.text('Texto de origen') }}</span><button type="button" class="subtle-button" (click)="clear()">{{ i18n.text('Limpiar') }}</button></div>
+        <textarea [(ngModel)]="sourceText" maxlength="10000" [placeholder]="i18n.text('Escribe o pega aquí el texto que quieres traducir…')" [attr.aria-label]="i18n.text('Texto de origen')"></textarea>
         <div class="card-footer">
           <span>{{ sourceText.length }} / 10000</span>
           <div class="source-actions">
             <button type="button" class="voice-button" [class.recording]="listening" (click)="startVoice()" [attr.aria-pressed]="listening">
-              <span>{{ listening ? '■' : '🎙' }}</span> {{ listening ? 'Detener' : 'Dictar' }}
+              <span>{{ listening ? '■' : '🎙' }}</span> {{ i18n.text(listening ? 'Detener' : 'Dictar') }}
             </button>
-            <label class="upload-button" for="audio-file">＋ Subir audio</label>
+            <label class="upload-button" for="audio-file">{{ i18n.text('＋ Subir audio') }}</label>
             <input id="audio-file" type="file" accept="audio/*,.wav,.mp3,.m4a,.webm,.ogg" (change)="onFileSelected($event)" />
           </div>
         </div>
-        @if (selectedFile) { <div class="file-chip">♫ {{ selectedFile.name }} <button type="button" (click)="selectedFile = undefined" aria-label="Quitar audio">×</button></div> }
+        @if (selectedFile) { <div class="file-chip">♫ {{ selectedFile.name }} <button type="button" (click)="selectedFile = undefined" [attr.aria-label]="i18n.text('Quitar audio')">×</button></div> }
       </section>
 
       <section class="text-card result-card">
-        <div class="card-heading"><span>Traducción</span><span class="target-name">{{ languages.find(l => l.code === targetLanguage)?.name }}</span></div>
+        <div class="card-heading"><span>{{ i18n.text('Traducción') }}</span><span class="target-name">{{ i18n.languageName(targetLanguage) }}</span></div>
         @if (loading) {
-          <div class="empty-state"><span class="spinner"></span><p>Preparando tu traducción…</p></div>
+          <div class="empty-state"><span class="spinner"></span><p>{{ i18n.text('Preparando tu traducción…') }}</p></div>
         } @else if (result) {
           <div class="translated-text">{{ result.translatedText }}</div>
-          <div class="card-footer result-footer"><span>Traducción lista</span><button type="button" class="subtle-button" (click)="copyTranslation()">Copiar</button></div>
+          <div class="card-footer result-footer"><span>{{ i18n.text('Traducción lista') }}</span><button type="button" class="subtle-button" (click)="copyTranslation()">{{ i18n.text('Copiar') }}</button></div>
         } @else {
-          <div class="empty-state"><span class="result-icon">✧</span><p>Tu traducción aparecerá aquí.</p></div>
+          <div class="empty-state"><span class="result-icon">✧</span><p>{{ i18n.text('Tu traducción aparecerá aquí.') }}</p></div>
         }
       </section>
     </div>
 
-    @if (error) { <div class="error-message" role="alert">{{ error }}</div> }
+    @if (error) { <div class="error-message" role="alert">{{ i18n.text(error) }}</div> }
 
     <div class="actions-row">
-      <span class="privacy-note">Texto y audio se envían a los proveedores configurados para procesarlos.</span>
+      <span class="privacy-note">{{ i18n.text('Texto y audio se envían a los proveedores configurados para procesarlos.') }}</span>
       @if (selectedFile) {
-        <button class="translate-button" type="button" (click)="translateFile()" [disabled]="loading">{{ loading ? 'Traduciendo audio…' : 'Traducir audio →' }}</button>
+        <button class="translate-button" type="button" (click)="translateFile()" [disabled]="loading">{{ i18n.text(loading ? 'Traduciendo audio…' : 'Traducir audio →') }}</button>
       } @else {
-        <button class="translate-button" type="button" (click)="translateText()" [disabled]="loading || !sourceText.trim()">{{ loading ? 'Traduciendo…' : 'Traducir →' }}</button>
+        <button class="translate-button" type="button" (click)="translateText()" [disabled]="loading || !sourceText.trim()">{{ i18n.text(loading ? 'Traduciendo…' : 'Traducir →') }}</button>
       }
     </div>
   </section>
 
-  <footer class="page-footer">LinguaFlow · Un mundo, muchas maneras de hablar.</footer>
+  <footer class="page-footer">LinguaFlow · {{ i18n.text('Un mundo, muchas maneras de hablar.') }}</footer>
 </main>

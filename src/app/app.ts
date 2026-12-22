@@ -2,6 +2,7 @@ import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angula
 import { AuthPage } from './pages/auth-page/auth-page';
 import { Translator } from './pages/translator/translator';
 import { AuthService } from './services/auth.service';
+import { AppLocale, I18nService } from './services/i18n.service';
 
 @Component({
   selector: 'app-root',
@@ -12,6 +13,7 @@ import { AuthService } from './services/auth.service';
 })
 export class App implements OnInit, OnDestroy {
   private readonly auth = inject(AuthService);
+  readonly i18n = inject(I18nService);
   private readonly changeDetector = inject(ChangeDetectorRef);
   pantalla: 'inicio' | 'auth' | 'traductor' = this.auth.isAuthenticated() ? 'auth' : 'inicio';
   authTab: 'login' | 'register' = 'login';
@@ -55,6 +57,7 @@ export class App implements OnInit, OnDestroy {
           this.checkSession();
           return;
         }
+        if (session.token) this.auth.replaceToken(session.token);
         const cached = this.auth.getUser();
         if (cached && (cached.email !== session.email || cached.rol !== session.rol)) {
           this.auth.logout();
@@ -125,6 +128,18 @@ export class App implements OnInit, OnDestroy {
     this.auth.logout();
     this.pantalla = 'inicio';
     this.sessionNotice = '';
+  }
+
+  sessionExpired(message = 'El backend rechazó el token al comprobar la sesión. Inicia sesión de nuevo.'): void {
+    this.auth.logout();
+    this.clearIdleTimer();
+    this.pantalla = 'auth';
+    this.authTab = 'login';
+    this.sessionNotice = message;
+  }
+
+  changeLocale(event: Event): void {
+    this.i18n.setLocale((event.target as HTMLSelectElement).value as AppLocale);
   }
 
   private resetIdleTimer(): void {

@@ -1,69 +1,69 @@
 <main class="auth-page">
-  <section class="auth-card" aria-label="Acceso a LinguaFlow">
-    <button class="back-link" type="button" (click)="back.emit()">← Volver al inicio</button>
+  <section class="auth-card" [attr.aria-label]="i18n.text('Acceso a LinguaFlow')">
+    <button class="back-link" type="button" (click)="back.emit()">← {{ i18n.text('Volver al inicio') }}</button>
     <div class="brand"><span class="brand-mark">L</span><span>Lingua<span>Flow</span></span></div>
 
-    <div class="auth-tabs" role="tablist" aria-label="Acceso o registro">
-      <button type="button" role="tab" [attr.aria-selected]="tab === 'login'" [class.active]="tab === 'login'" (click)="selectTab('login')">Iniciar sesión</button>
-      <button type="button" role="tab" [attr.aria-selected]="tab === 'register'" [class.active]="tab === 'register'" (click)="selectTab('register')">Crear cuenta</button>
+    <div class="auth-tabs" role="tablist" [attr.aria-label]="i18n.text('Acceso o registro')">
+      <button type="button" role="tab" [attr.aria-selected]="tab === 'login'" [class.active]="tab === 'login'" (click)="selectTab('login')">{{ i18n.text('Iniciar sesión') }}</button>
+      <button type="button" role="tab" [attr.aria-selected]="tab === 'register'" [class.active]="tab === 'register'" (click)="selectTab('register')">{{ i18n.text('Crear cuenta') }}</button>
     </div>
 
     @if (error) { <div class="error-message" role="alert">{{ error }}</div> }
 
     @if (tab === 'login') {
-      <h1>Bienvenido de nuevo</h1>
-      <p class="subtitle">Inicia sesión con tu correo o continúa con Google.</p>
+      <h1>{{ i18n.text('Bienvenido de nuevo') }}</h1>
+      <p class="subtitle">{{ i18n.text('Inicia sesión con tu correo o continúa con Google.') }}</p>
       <form [formGroup]="loginForm" (ngSubmit)="submitLogin()" novalidate>
-        <label for="login-email">Correo electrónico</label>
+        <label for="login-email">{{ i18n.text('Correo electrónico') }}</label>
         <input id="login-email" type="email" formControlName="email" autocomplete="email" placeholder="tu@correo.com" />
-        @if (isInvalid('login', 'email', 'required')) { <small>El correo es obligatorio.</small> }
-        @if (isInvalid('login', 'email', 'email')) { <small>Escribe un correo válido.</small> }
+        @if (isInvalid('login', 'email', 'required')) { <small>{{ i18n.text('El correo es obligatorio.') }}</small> }
+        @if (isInvalid('login', 'email', 'email')) { <small>{{ i18n.text('Escribe un correo válido.') }}</small> }
 
-        <label for="login-password">Contraseña</label>
-        <input id="login-password" type="password" formControlName="password" autocomplete="current-password" placeholder="Tu contraseña" />
-        @if (isInvalid('login', 'password', 'required')) { <small>La contraseña es obligatoria.</small> }
+        <label for="login-password">{{ i18n.text('Contraseña') }}</label>
+        <input id="login-password" type="password" formControlName="password" autocomplete="current-password" [placeholder]="i18n.text('Tu contraseña')" />
+        @if (isInvalid('login', 'password', 'required')) { <small>{{ i18n.text('La contraseña es obligatoria.') }}</small> }
 
-        <label class="remember"><input type="checkbox" formControlName="recordar" /> Recordar sesión</label>
-        <button class="primary-button" type="submit" [disabled]="loading">{{ loading ? 'Iniciando sesión…' : 'Iniciar sesión' }}</button>
+        <label class="remember"><input type="checkbox" formControlName="recordar" /> {{ i18n.text('Recordar sesión') }}</label>
+        <button class="primary-button" type="submit" [disabled]="loading">{{ i18n.text(loading ? 'Iniciando sesión…' : 'Iniciar sesión') }}</button>
       </form>
     } @else {
-      <h1>Crea tu cuenta</h1>
-      <p class="subtitle">Regístrate con tus datos o utiliza Google directamente.</p>
+      <h1>{{ i18n.text('Crea tu cuenta') }}</h1>
+      <p class="subtitle">{{ i18n.text('Regístrate con tus datos o utiliza Google directamente.') }}</p>
       <form [formGroup]="registerForm" (ngSubmit)="submitRegister()" novalidate>
-        <label for="register-name">Nombre</label>
-        <input id="register-name" type="text" formControlName="nombre" autocomplete="name" placeholder="Tu nombre" />
-        @if (isInvalid('register', 'nombre', 'required')) { <small>El nombre es obligatorio.</small> }
-        @if (isInvalid('register', 'nombre', 'minlength')) { <small>Escribe al menos 2 caracteres.</small> }
+        <label for="register-name">{{ i18n.text('Nombre') }}</label>
+        <input id="register-name" type="text" formControlName="nombre" autocomplete="name" [placeholder]="i18n.text('Tu nombre')" />
+        @if (isInvalid('register', 'nombre', 'required')) { <small>{{ i18n.text('El nombre es obligatorio.') }}</small> }
+        @if (isInvalid('register', 'nombre', 'minlength')) { <small>{{ i18n.text('Escribe al menos 2 caracteres.') }}</small> }
 
-        <label for="register-email">Correo electrónico</label>
+        <label for="register-email">{{ i18n.text('Correo electrónico') }}</label>
         <input id="register-email" type="email" formControlName="email" autocomplete="email" placeholder="tu@correo.com" />
-        @if (isInvalid('register', 'email', 'required')) { <small>El correo es obligatorio.</small> }
-        @if (isInvalid('register', 'email', 'email')) { <small>Escribe un correo válido.</small> }
+        @if (isInvalid('register', 'email', 'required')) { <small>{{ i18n.text('El correo es obligatorio.') }}</small> }
+        @if (isInvalid('register', 'email', 'email')) { <small>{{ i18n.text('Escribe un correo válido.') }}</small> }
 
-        <label for="register-password">Contraseña</label>
-        <input id="register-password" type="password" formControlName="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres" />
-        @if (isInvalid('register', 'password', 'required')) { <small>La contraseña es obligatoria.</small> }
-        @if (isInvalid('register', 'password', 'minlength')) { <small>Debe tener al menos 8 caracteres.</small> }
+        <label for="register-password">{{ i18n.text('Contraseña') }}</label>
+        <input id="register-password" type="password" formControlName="password" autocomplete="new-password" [placeholder]="i18n.text('Mínimo 8 caracteres')" />
+        @if (isInvalid('register', 'password', 'required')) { <small>{{ i18n.text('La contraseña es obligatoria.') }}</small> }
+        @if (isInvalid('register', 'password', 'minlength')) { <small>{{ i18n.text('Debe tener al menos 8 caracteres.') }}</small> }
 
-        <label for="register-confirm">Confirmar contraseña</label>
-        <input id="register-confirm" type="password" formControlName="confirmar" autocomplete="new-password" placeholder="Repite tu contraseña" />
-        @if (isInvalid('register', 'confirmar', 'required')) { <small>Confirma tu contraseña.</small> }
+        <label for="register-confirm">{{ i18n.text('Confirmar contraseña') }}</label>
+        <input id="register-confirm" type="password" formControlName="confirmar" autocomplete="new-password" [placeholder]="i18n.text('Repite tu contraseña')" />
+        @if (isInvalid('register', 'confirmar', 'required')) { <small>{{ i18n.text('Confirma tu contraseña.') }}</small> }
 
-        <label class="remember"><input type="checkbox" formControlName="recordar" /> Recordar sesión</label>
-        <button class="primary-button" type="submit" [disabled]="loading">{{ loading ? 'Creando cuenta…' : 'Crear cuenta' }}</button>
+        <label class="remember"><input type="checkbox" formControlName="recordar" /> {{ i18n.text('Recordar sesión') }}</label>
+        <button class="primary-button" type="submit" [disabled]="loading">{{ i18n.text(loading ? 'Creando cuenta…' : 'Crear cuenta') }}</button>
       </form>
     }
 
-    <div class="divider"><span>o</span></div>
+    <div class="divider"><span>{{ i18n.text('o') }}</span></div>
     <div class="google-option">
       @if (nativeApp) {
         <button class="google-button native-google-button" type="button" [disabled]="loading || !googleReady" (click)="signInWithNativeGoogle()">
-          {{ loading ? 'Conectando…' : 'Continuar con Google' }}
+          {{ i18n.text(loading ? 'Conectando…' : 'Continuar con Google') }}
         </button>
       } @else {
         <div #googleButton class="google-button"></div>
       }
-      <p>Google inicia sesión o crea tu cuenta directamente; no necesitas llenar los campos de arriba.</p>
+      <p>{{ i18n.text('Google inicia sesión o crea tu cuenta directamente; no necesitas llenar los campos de arriba.') }}</p>
     </div>
   </section>
 </main>

@@ -34,6 +34,7 @@ export interface SessionResponse {
   rol: string;
   nombre?: string;
   provider?: 'LOCAL' | 'GOOGLE';
+  token?: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -97,6 +98,11 @@ export class AuthService {
 
   isAuthenticated(): boolean {
     return Boolean(this.getToken());
+  }
+
+  replaceToken(token: string): void {
+    if (localStorage.getItem(this.tokenKey)) localStorage.setItem(this.tokenKey, token);
+    else if (sessionStorage.getItem(this.tokenKey)) sessionStorage.setItem(this.tokenKey, token);
   }
 
   logout(): void {

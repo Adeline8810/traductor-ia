@@ -4,6 +4,36 @@
   min-height: 100vh;
 }
 
+.app-language-control {
+  position: fixed;
+  z-index: 20;
+  top: 14px;
+  right: 18px;
+}
+
+.app-language-control select {
+  min-height: 38px;
+  padding: 6px 30px 6px 11px;
+  border: 1px solid #ded9ed;
+  border-radius: 10px;
+  background: #fff;
+  color: #292541;
+  font: inherit;
+  font-size: 13px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 
 * {
   box-sizing: border-box;
